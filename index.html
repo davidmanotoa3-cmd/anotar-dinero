@@ -183,7 +183,7 @@
     <button type="button" class="grande azul" data-accion="nuevo">Anotar algo nuevo</button>
   </section>
 
-  <div class="version">versión 6</div>
+  <div class="version">versión 7</div>
 </div>
 <div id="fallo"><span id="falloTxt"></span><br><button type="button" data-accion="cerrarFallo">Entendido</button></div>
 
@@ -276,7 +276,7 @@
     for (var j = 0; j < r.ultimos.length; j++) {
       var u = r.ultimos[j];
       var col = u.tipo.indexOf('aparte') > -1 ? 'gris-t' : (u.tipo.indexOf('Pago') === 0 ? 'rojo-t' : 'verde-t');
-      h += '<div><b class="' + col + '">' + esc(u.tipo || 'Sin tipo') + ' ' + dolares(u.cantidad) + '</b><br>' +
+      h += '<div class="' + col + '"><b>' + esc(u.tipo || 'Sin tipo') + ' ' + dolares(u.cantidad) + '</b><br>' +
            (u.fecha ? esc(u.fecha) + ' · ' : '') + esc(u.persona) + (u.concepto ? ' · ' + esc(u.concepto) : '') + '</div>';
     }
     $('lista').innerHTML = h || '<div>Todavía no hay nada anotado.</div>';

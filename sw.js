@@ -1,6 +1,6 @@
 // Guarda la pantalla de la app en el móvil para que abra al momento, incluso sin cobertura.
 // Las peticiones a Google (guardar, saldo) no pasan por aquí.
-var VERSION = 'anotar-dinero-v6';
+var VERSION = 'anotar-dinero-v7';
 var ARCHIVOS = [
   './', './index.html', './config.js', './manifest.webmanifest',
   './icono-192.png', './icono-512.png', './icono-maskable-512.png', './apple-touch-icon.png', './favicon.png'
