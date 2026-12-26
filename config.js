@@ -1,3 +1,3 @@
-// Pega aquí, entre las comillas, el enlace de tu Apps Script
+// Enlace del Apps Script de la hoja "Registro de cobros y pagos"
 // (Implementar > Gestionar implementaciones > "URL de la aplicación web", termina en /exec)
-window.URL_SERVICIO = 'PEGA_AQUI_EL_ENLACE';
+window.URL_SERVICIO = 'https://script.google.com/macros/s/AKfycbxHWNLewOWBp_tjpgAoFjIGU2hQlGt6B5KSD5i_r6LYnrs2NXXKLvYi0SRs7TKgRF0PPA/exec';
