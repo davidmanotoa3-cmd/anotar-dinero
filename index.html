@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anotar dinero</title>
+<meta name="theme-color" content="#1e8e3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anotar dinero">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="config.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f4f0; color: #1a1a1a; font-size: 20px; }
+  button { font-family: inherit; touch-action: manipulation; -webkit-tap-highlight-color: rgba(0,0,0,0.15); -webkit-appearance: none; appearance: none; }
+  .app { max-width: 480px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(60px + env(safe-area-inset-bottom)); }
+  .saldo { background: #fff; border-radius: 16px; padding: 12px 18px; margin-bottom: 18px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .saldo small { display: block; font-size: 16px; color: #555; }
+  .saldo b { font-size: 34px; }
+  .saldo .nota { display: block; font-size: 14px; color: #888; min-height: 17px; }
+  .paso { display: none; }
+  .paso.activo { display: block; }
+  .num { font-size: 15px; color: #777; margin-bottom: 4px; }
+  h1 { font-size: 27px; margin: 0 0 18px; line-height: 1.25; }
+  h2 { font-size: 22px; margin: 22px 0 12px; line-height: 1.25; }
+  h2 span { font-weight: normal; color: #777; }
+  .grande { display: block; width: 100%; border: 0; border-radius: 16px; padding: 22px 16px; margin: 0 0 14px;
+            font-size: 23px; font-weight: bold; color: #fff; cursor: pointer; text-align: center; }
+  .grande:active { opacity: .75; }
+  .grande[disabled] { opacity: .5; }
+  .grande .peq { display: block; font-size: 16px; font-weight: normal; margin-top: 6px; opacity: .95; pointer-events: none; }
+  .verde { background: #1e8e3e; } .rojo { background: #c5221f; } .azul { background: #1a5fb4; } .gris { background: #6b6b6b; }
+  input[type=text], input[type=date], input[type=password] { width: 100%; font-size: 26px; padding: 16px; border: 2px solid #999;
+            border-radius: 12px; background: #fff; color: #1a1a1a; font-family: inherit; -webkit-appearance: none; appearance: none; }
+  input:focus { outline: none; border-color: #1a5fb4; }
+  .dinero { display: flex; align-items: center; background: #fff; border: 2px solid #999; border-radius: 12px; padding-left: 16px; }
+  .dinero span { font-size: 32px; font-weight: bold; }
+  .dinero input { border: 0 !important; font-size: 34px !important; }
+  #pin { text-align: center; letter-spacing: 10px; font-size: 34px; }
+  .ayuda { font-size: 17px; color: #555; margin: 10px 0 18px; line-height: 1.4; }
+  .aviso { color: #c5221f; font-size: 18px; min-height: 24px; margin: 8px 0; }
+  .volver { background: none; border: 0; color: #1a5fb4; font-size: 19px; padding: 12px 0; cursor: pointer; text-decoration: underline; }
+  .frase { background: #fff; border-radius: 16px; padding: 18px; font-size: 22px; line-height: 1.5; margin-bottom: 16px; }
+  .verde-t { color: #1e8e3e; } .rojo-t { color: #c5221f; } .gris-t { color: #6b6b6b; }
+  .fecha-linea { font-size: 20px; margin-bottom: 18px; }
+  .fecha-linea .volver { padding: 4px 0 0; font-size: 18px; }
+  #fecha { display: none; margin-top: 8px; font-size: 20px; padding: 8px; width: auto; }
+  .estado { text-align: center; padding: 6px 0; }
+  .icono { font-size: 70px; line-height: 1; font-weight: bold; }
+  .rueda { width: 56px; height: 56px; margin: 6px auto 10px; border: 6px solid #d0d7e2; border-top-color: #1a5fb4; border-radius: 50%;
+           -webkit-animation: girar 1s linear infinite; animation: girar 1s linear infinite; }
+  @-webkit-keyframes girar { to { -webkit-transform: rotate(360deg); } }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  .caja-error { background: #fff3f3; border: 2px solid #c5221f; color: #8a1512; border-radius: 14px; padding: 14px 16px; font-size: 18px; line-height: 1.4; margin-bottom: 16px; }
+  .lista { background: #fff; border-radius: 16px; padding: 6px 14px; margin-top: 10px; }
+  .lista div { padding: 10px 0; border-bottom: 1px solid #eee; font-size: 17px; line-height: 1.35; }
+  .lista div:last-child { border-bottom: 0; }
+  .instalar { display: none; background: #e8f0fe; border-radius: 14px; padding: 14px 16px; font-size: 17px; line-height: 1.45; margin-bottom: 16px; }
+  .instalar b { font-size: 18px; }
+  .instalar .grande { margin: 12px 0 0; padding: 14px; font-size: 19px; }
+  #fallo { display: none; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); background: #fff3f3; border: 2px solid #c5221f;
+           color: #8a1512; border-radius: 12px; padding: 14px; font-size: 17px; z-index: 6; }
+  #fallo button { margin-top: 10px; background: #c5221f; color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; font-size: 17px; }
+  .version { text-align: center; font-size: 13px; color: #aaa; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="saldo" id="cajaSaldo" style="display:none">
+    <small>Dinero en la cuenta</small><b id="saldo">…</b><span class="nota" id="notaSaldo"></span>
+  </div>
+
+  <!-- Ayuda para instalarla en la pantalla de inicio (solo si se abre en el navegador) -->
+  <div class="instalar" id="instalarIOS">
+    <b>Ponla en la pantalla de inicio</b><br>
+    Pulsa el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba) y elige <b>"Añadir a pantalla de inicio"</b>.
+    Si la abriste desde WhatsApp, ábrela antes en Safari.
+  </div>
+  <div class="instalar" id="instalarAndroid">
+    <b>Ponla en la pantalla de inicio</b>
+    <button type="button" class="grande verde" data-accion="instalar">Instalar la app</button>
+  </div>
+
+  <!-- PIN (solo la primera vez) -->
+  <section class="paso" id="p0">
+    <h1>Escribe el PIN</h1>
+    <p class="ayuda">Solo hace falta la primera vez. Te lo tiene que dar quien te pasó la app.</p>
+    <input type="password" id="pin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8">
+    <div class="aviso" id="a0"></div>
+    <button type="button" class="grande azul" id="b-pin" data-accion="entrar">Entrar</button>
+  </section>
+
+  <!-- Paso 1: tipo -->
+  <section class="paso" id="p1">
+    <div class="num">Paso 1 de 4</div>
+    <h1>¿Qué quieres anotar?</h1>
+    <button type="button" class="grande verde" data-accion="tipo" data-valor="Cobro">Me han dado dinero<span class="peq">(un cobro, entra dinero)</span></button>
+    <button type="button" class="grande rojo" data-accion="tipo" data-valor="Pago">He pagado algo<span class="peq">(un pago, sale dinero)</span></button>
+    <button type="button" class="volver" data-accion="ultimos">Ver lo último que se ha anotado</button>
+  </section>
+
+  <!-- Paso 2: persona -->
+  <section class="paso" id="p2">
+    <div class="num">Paso 2 de 4</div>
+    <h1 id="t2">¿Quién?</h1>
+    <input type="text" id="persona" list="nombres" autocomplete="off" autocapitalize="words" placeholder="Escribe el nombre">
+    <datalist id="nombres"></datalist>
+    <p class="ayuda">Al empezar a escribir te pueden salir nombres ya usados; puedes tocar uno.</p>
+    <div class="aviso" id="a2"></div>
+    <button type="button" class="grande azul" data-accion="sigPersona">Siguiente</button>
+    <button type="button" class="volver" data-accion="ir" data-valor="1">‹ Volver</button>
+  </section>
+
+  <!-- Paso 3: cantidad y concepto -->
+  <section class="paso" id="p3">
+    <div class="num">Paso 3 de 4</div>
+    <h1>¿Cuánto dinero?</h1>
+    <div class="dinero"><span>$</span><input type="text" id="cantidad" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+    <p class="ayuda">Solo el número, por ejemplo 60 o 97,50</p>
+    <h2>¿Para qué es? <span>(si no lo sabes, déjalo vacío)</span></h2>
+    <input type="text" id="concepto" autocomplete="off" placeholder="Ejemplo: mensualidad">
+    <div class="aviso" id="a3"></div>
+    <button type="button" class="grande azul" data-accion="sigCantidad">Siguiente</button>
+    <button type="button" class="volver" data-accion="ir" data-valor="2">‹ Volver</button>
+  </section>
+
+  <!-- Paso 4: cuenta o aparte -->
+  <section class="paso" id="p4">
+    <div class="num">Paso 4 de 4</div>
+    <h1>¿Este dinero cuenta para el saldo de la cuenta?</h1>
+    <button type="button" class="grande azul" data-accion="aparte" data-valor="no">Sí, cuenta<span class="peq" id="s4a"></span></button>
+    <button type="button" class="grande gris" data-accion="aparte" data-valor="si">No, va aparte<span class="peq">Se apunta, pero el saldo no cambia</span></button>
+    <button type="button" class="volver" data-accion="ir" data-valor="3">‹ Volver</button>
+  </section>
+
+  <!-- Paso 5: comprobar -->
+  <section class="paso" id="p5">
+    <h1>Comprueba que está bien</h1>
+    <div class="frase" id="frase"></div>
+    <div class="fecha-linea">
+      Fecha: <b id="fechaTxt"></b><br>
+      <button type="button" class="volver" id="b-cambiarFecha" data-accion="cambiarFecha">Cambiar la fecha</button>
+      <input type="date" id="fecha">
+    </div>
+    <button type="button" class="grande verde" data-accion="guardar">Sí, está bien. Guardar</button>
+    <button type="button" class="grande gris" data-accion="nuevo">No, empezar de nuevo</button>
+  </section>
+
+  <!-- Paso 6: guardando / guardado / error -->
+  <section class="paso" id="p6">
+    <div id="r-guardando">
+      <div class="estado"><div class="rueda"></div><h1 style="text-align:center">Guardando…</h1></div>
+      <p class="ayuda" style="text-align:center">No cierres la app.</p>
+    </div>
+    <div id="r-ok">
+      <div class="estado"><div class="icono verde-t">✓</div><h1 style="text-align:center">Guardado</h1></div>
+      <div class="frase" id="fraseHecho" style="text-align:center"></div>
+      <button type="button" class="grande azul" data-accion="nuevo">Anotar otro</button>
+      <button type="button" class="volver" data-accion="ultimos">Ver lo último que se ha anotado</button>
+    </div>
+    <div id="r-error">
+      <div class="estado"><div class="icono rojo-t">!</div><h1 style="text-align:center">No se ha guardado</h1></div>
+      <div class="caja-error" id="textoError"></div>
+      <button type="button" class="grande verde" data-accion="reintentar">Intentar otra vez</button>
+      <button type="button" class="grande gris" data-accion="nuevo">Volver al principio</button>
+    </div>
+  </section>
+
+  <!-- Últimos apuntes -->
+  <section class="paso" id="p7">
+    <h1>Lo último que se ha anotado</h1>
+    <div class="nota" id="n7" style="font-size:15px;color:#777;min-height:20px"></div>
+    <div class="lista" id="lista"></div>
+    <div class="aviso" id="a7"></div>
+    <button type="button" class="grande rojo" id="btnBorrar" data-accion="borrar" style="margin-top:18px">Me he equivocado: borrar el primero de la lista</button>
+    <button type="button" class="grande azul" data-accion="nuevo">Anotar algo nuevo</button>
+  </section>
+
+  <div class="version">versión 6</div>
+</div>
+<div id="fallo"><span id="falloTxt"></span><br><button type="button" data-accion="cerrarFallo">Entendido</button></div>
+
+<script>
+  var TIEMPO_MAX = 30000;
+  var m = {};
+  var actual = null;
+  var pin = leer('pin') || '';
+  var envio = null;
+  var confirmarBorrado = false;
+  var avisoInstalar = null;
+
+  function $(id) { return document.getElementById(id); }
+  function leer(k) { try { return localStorage.getItem('anotar_' + k); } catch (e) { return null; } }
+  function escribir(k, v) { try { if (v === null) localStorage.removeItem('anotar_' + k); else localStorage.setItem('anotar_' + k, v); } catch (e) {} }
+
+  function avisar(txt) { $('falloTxt').textContent = txt; $('fallo').style.display = 'block'; }
+  window.onerror = function (msg) { avisar('Ha habido un problema en la pantalla: ' + msg); };
+
+  // ---------- conexión con la hoja (Apps Script) ----------
+  function api(accion, extra, alAcabar) {
+    var cuerpo = { accion: accion, pin: pin };
+    for (var k in extra) cuerpo[k] = extra[k];
+    var terminado = false;
+    function fin(err, r) { if (terminado) return; terminado = true; clearTimeout(reloj); alAcabar(err, r); }
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var reloj = setTimeout(function () { if (ctrl) ctrl.abort(); fin('TARDA'); }, TIEMPO_MAX);
+    if (!/^https?:\/\/\S+$/.test(window.URL_SERVICIO || '')) { fin('SIN_ENLACE'); return; }
+    // Se envía como texto para que el navegador no pida permisos extra a Google
+    fetch(window.URL_SERVICIO, { method: 'POST', body: JSON.stringify(cuerpo), redirect: 'follow', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (resp) { return resp.text(); })
+      .then(function (txt) {
+        var r;
+        try { r = JSON.parse(txt); } catch (e) { fin('RESPUESTA'); return; }
+        if (r.ok) fin(null, r); else fin(r.error || 'DESCONOCIDO');
+      })
+      .catch(function () { fin(navigator.onLine === false ? 'SIN_RED' : 'RED'); });
+  }
+
+  function explicar(err) {
+    var t = String(err);
+    if (t === 'PIN') return 'El PIN no es correcto.';
+    if (t === 'BLOQUEADO') return 'Se ha escrito mal el PIN demasiadas veces. Espera 15 minutos y vuelve a probar.';
+    if (t === 'SIN_RED') return 'El móvil no tiene internet. Conéctate y pulsa "Intentar otra vez".';
+    if (t === 'RED') return 'No se ha podido conectar. Comprueba que hay internet y pulsa "Intentar otra vez".';
+    if (t === 'TARDA') return 'Está tardando demasiado. Comprueba que hay internet y pulsa "Intentar otra vez". No se apuntará dos veces.';
+    if (t === 'OCUPADO') return 'Otra persona estaba guardando a la vez. Espera unos segundos y pulsa "Intentar otra vez".';
+    if (t === 'CAMBIADO') return 'La lista había cambiado. Mírala otra vez antes de borrar.';
+    if (t === 'DATOS') return 'Falta algún dato. Vuelve al principio y rellénalo otra vez.';
+    if (t === 'NO_PESTANA') return 'En la hoja no está la pestaña "Movimientos". No le cambies el nombre.';
+    if (t === 'SIN_ENLACE') return 'Falta poner el enlace del Apps Script en el archivo config.js.';
+    if (t === 'RESPUESTA') return 'Google no ha respondido bien. Revisa que la implementación del Apps Script esté como "Cualquier usuario".';
+    return 'Algo ha fallado (' + t + '). Vuelve a intentarlo dentro de un momento.';
+  }
+
+  // ---------- utilidades ----------
+  function ir(n) {
+    var a = document.activeElement;
+    if (a && a !== document.body && a.blur) a.blur();   // cierra el teclado
+    var pasos = document.getElementsByTagName('section');
+    for (var i = 0; i < pasos.length; i++) pasos[i].className = 'paso';
+    $('p' + n).className = 'paso activo';
+    $('cajaSaldo').style.display = n === 0 ? 'none' : 'block';
+    window.scrollTo(0, 0);
+    if (n === 0) setTimeout(function () { $('pin').focus(); }, 300);
+    if (n === 2) setTimeout(function () { $('persona').focus(); }, 300);
+    if (n === 3) setTimeout(function () { $('cantidad').focus(); }, 300);
+  }
+  function dolares(n) {
+    n = Number(n) || 0;
+    var neg = n < 0, partes = Math.abs(n).toFixed(2).split('.');
+    var ent = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (neg ? '-' : '') + '$' + ent + ',' + partes[1];
+  }
+  function dos(x) { return (x < 10 ? '0' : '') + x; }
+  function hoy() { var d = new Date(); return d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate()); }
+  function fechaBonita(iso) { var p = String(iso).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function nuevoId() { return new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 10); }
+
+  function pintar(r, nota) {
+    actual = r;
+    escribir('resumen', JSON.stringify(r));
+    $('saldo').textContent = dolares(r.saldo);
+    $('notaSaldo').textContent = nota || '';
+    var opts = '';
+    for (var i = 0; i < r.nombres.length; i++) opts += '<option value="' + esc(r.nombres[i]) + '">';
+    $('nombres').innerHTML = opts;
+    var h = '';
+    for (var j = 0; j < r.ultimos.length; j++) {
+      var u = r.ultimos[j];
+      var col = u.tipo.indexOf('aparte') > -1 ? 'gris-t' : (u.tipo.indexOf('Pago') === 0 ? 'rojo-t' : 'verde-t');
+      h += '<div><b class="' + col + '">' + esc(u.tipo || 'Sin tipo') + ' ' + dolares(u.cantidad) + '</b><br>' +
+           (u.fecha ? esc(u.fecha) + ' · ' : '') + esc(u.persona) + (u.concepto ? ' · ' + esc(u.concepto) : '') + '</div>';
+    }
+    $('lista').innerHTML = h || '<div>Todavía no hay nada anotado.</div>';
+    $('btnBorrar').style.display = r.ultimos.length ? 'block' : 'none';
+  }
+
+  function actualizar(alAcabar) {
+    if (actual) $('notaSaldo').textContent = 'actualizando…';
+    api('resumen', {}, function (err, r) {
+      if (!err) pintar(r);
+      else if (err === 'PIN' || err === 'BLOQUEADO') { pedirPin(explicar(err)); }
+      else if (actual) $('notaSaldo').textContent = 'sin conexión: puede no estar al día';
+      else { $('saldo').textContent = '—'; $('notaSaldo').textContent = 'no se ha podido cargar'; }
+      if (alAcabar) alAcabar(err);
+    });
+  }
+
+  // ---------- PIN ----------
+  function pedirPin(msg) {
+    pin = ''; escribir('pin', null);
+    $('pin').value = ''; $('a0').textContent = msg || '';
+    ir(0);
+  }
+  function entrar() {
+    var p = $('pin').value.replace(/\D/g, '');
+    if (p.length < 4) { $('a0').textContent = 'El PIN tiene al menos 4 números.'; return; }
+    pin = p;
+    $('b-pin').disabled = true; $('a0').textContent = 'Comprobando…';
+    api('resumen', {}, function (err, r) {
+      $('b-pin').disabled = false;
+      if (err) { $('a0').textContent = explicar(err); if (err === 'PIN' || err === 'BLOQUEADO') pin = ''; return; }
+      escribir('pin', pin); $('a0').textContent = '';
+      pintar(r); nuevo();
+    });
+  }
+
+  // ---------- pasos ----------
+  function nuevo() {
+    m = { id: nuevoId() }; confirmarBorrado = false;
+    $('persona').value = ''; $('cantidad').value = ''; $('concepto').value = '';
+    $('a2').textContent = ''; $('a3').textContent = ''; $('a7').textContent = '';
+    $('btnBorrar').textContent = 'Me he equivocado: borrar el primero de la lista';
+    ir(1);
+  }
+  function elegirTipo(t) {
+    if (!m.id) m.id = nuevoId();
+    m.tipo = t;
+    $('t2').textContent = t === 'Cobro' ? '¿Quién te ha dado el dinero?' : '¿A quién has pagado?';
+    $('persona').placeholder = t === 'Cobro' ? 'Nombre de quien paga' : 'Nombre de persona o sitio';
+    ir(2);
+  }
+  function sigPersona() {
+    var p = $('persona').value.replace(/\s+/g, ' ').trim();
+    if (!p) { $('a2').textContent = 'Escribe un nombre para seguir.'; return; }
+    $('a2').textContent = ''; m.persona = p; ir(3);
+  }
+  // Convierte 60 / 97,50 / 1.250 / 1250.5 / 1.250,50 en número
+  function leerCantidad(txt) {
+    var t = String(txt).replace(/[\s$]/g, '');
+    if (!t) return NaN;
+    if (t.indexOf(',') > -1 && t.indexOf('.') > -1) {
+      t = t.lastIndexOf(',') > t.lastIndexOf('.') ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+    } else if (t.indexOf(',') > -1) {
+      t = t.replace(',', '.');
+    } else if (/^\d{1,3}(\.\d{3})+$/.test(t)) {
+      t = t.replace(/\./g, '');
+    }
+    return /^\d*\.?\d+$/.test(t) ? Math.round(Number(t) * 100) / 100 : NaN;
+  }
+  function sigCantidad() {
+    var c = leerCantidad($('cantidad').value);
+    if (!(c > 0)) { $('a3').textContent = 'Escribe la cantidad con números, por ejemplo 60.'; return; }
+    $('a3').textContent = ''; m.cantidad = c; m.concepto = $('concepto').value.replace(/\s+/g, ' ').trim();
+    $('s4a').textContent = m.tipo === 'Cobro' ? 'Se suma al dinero de la cuenta' : 'Se resta del dinero de la cuenta';
+    ir(4);
+  }
+  function elegirAparte(aparte) {
+    m.tipoFinal = m.tipo + (aparte ? ' aparte' : '');
+    var clase = aparte ? 'gris-t' : (m.tipo === 'Cobro' ? 'verde-t' : 'rojo-t');
+    var dinero = '<b class="' + clase + '">' + dolares(m.cantidad) + '</b>';
+    var txt = m.tipo === 'Cobro'
+      ? '<b>' + esc(m.persona) + '</b> te ha dado ' + dinero
+      : 'Has pagado ' + dinero + ' a <b>' + esc(m.persona) + '</b>';
+    if (m.concepto) txt += ' por <b>' + esc(m.concepto) + '</b>';
+    txt += '.<br><br>';
+    txt += aparte ? 'Va <b>aparte</b>: el saldo de la cuenta <b>no cambia</b>.'
+                  : (m.tipo === 'Cobro' ? 'Este dinero <b>se suma</b> a la cuenta.' : 'Este dinero <b>se resta</b> de la cuenta.');
+    $('frase').innerHTML = txt;
+    if (!m.fecha) m.fecha = hoy();
+    $('fechaTxt').textContent = (m.fecha === hoy() ? 'hoy, ' : '') + fechaBonita(m.fecha);
+    $('fecha').style.display = 'none';
+    $('b-cambiarFecha').style.display = 'inline-block';
+    ir(5);
+  }
+  function cambiarFecha() {
+    $('fecha').value = m.fecha || hoy();
+    $('fecha').style.display = 'block';
+    $('b-cambiarFecha').style.display = 'none';
+  }
+
+  // ---------- guardar ----------
+  function mostrar(estado) {
+    $('r-guardando').style.display = estado === 'guardando' ? 'block' : 'none';
+    $('r-ok').style.display = estado === 'ok' ? 'block' : 'none';
+    $('r-error').style.display = estado === 'error' ? 'block' : 'none';
+  }
+  function guardar() {
+    var f = $('fecha').value;
+    if ($('fecha').style.display === 'block' && /^\d{4}-\d{2}-\d{2}$/.test(f)) m.fecha = f;
+    var datos = { id: m.id, tipo: m.tipoFinal, persona: m.persona, cantidad: m.cantidad, concepto: m.concepto || '', fecha: m.fecha || hoy() };
+    mostrar('guardando'); ir(6);
+    enviar(datos);
+  }
+  function reintentar() { if (envio) { mostrar('guardando'); enviar(envio.datos); } }
+  function enviar(datos) {
+    var yo = {};
+    envio = { datos: datos, yo: yo };
+    api('guardar', { datos: datos }, function (err, r) {
+      if (envio.yo !== yo) return;
+      if (err) {
+        if (err === 'PIN') { pedirPin('El PIN ha cambiado. Escribe el nuevo. Lo que estabas anotando no se ha guardado.'); return; }
+        $('textoError').textContent = explicar(err) + ' Lo que has escrito no se ha perdido.';
+        mostrar('error'); return;
+      }
+      pintar(r);
+      $('fraseHecho').innerHTML = (datos.tipo.indexOf('aparte') > -1 ? 'Apuntado aparte. ' : '') +
+        'Ahora en la cuenta hay<br><b style="font-size:30px">' + dolares(r.saldo) + '</b>';
+      m = {};
+      mostrar('ok');
+    });
+  }
+
+  // ---------- últimos y borrar ----------
+  function verUltimos() {
+    confirmarBorrado = false;
+    $('btnBorrar').textContent = 'Me he equivocado: borrar el primero de la lista';
+    $('a7').textContent = '';
+    ir(7);
+    $('n7').textContent = 'Actualizando…';
+    actualizar(function (err) { $('n7').textContent = err ? 'No se ha podido actualizar; puede no estar al día.' : ''; });
+  }
+  function borrar() {
+    if (!actual || !actual.ultimos.length) return;
+    if (!confirmarBorrado) {
+      confirmarBorrado = true;
+      $('a7').textContent = 'Se borrará el primero de la lista. Si estás seguro, pulsa otra vez el botón rojo.';
+      $('btnBorrar').textContent = 'Sí, bórralo';
+      return;
+    }
+    $('btnBorrar').disabled = true; $('a7').textContent = 'Borrando…';
+    api('borrar', { fila: actual.ultimos[0].fila }, function (err, r) {
+      $('btnBorrar').disabled = false; confirmarBorrado = false;
+      $('btnBorrar').textContent = 'Me he equivocado: borrar el primero de la lista';
+      if (err) { $('a7').textContent = explicar(err); actualizar(); return; }
+      pintar(r); $('a7').textContent = 'Borrado.';
+    });
+  }
+
+  // ---------- instalar en la pantalla de inicio ----------
+  var enApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  var esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!enApp && esIOS) $('instalarIOS').style.display = 'block';
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); avisoInstalar = e;
+    if (!enApp) $('instalarAndroid').style.display = 'block';
+  });
+  window.addEventListener('appinstalled', function () { $('instalarAndroid').style.display = 'none'; });
+  function instalar() {
+    if (!avisoInstalar) return;
+    avisoInstalar.prompt();
+    avisoInstalar.userChoice.then(function () { avisoInstalar = null; $('instalarAndroid').style.display = 'none'; });
+  }
+
+  // ---------- botones (un solo vigilante, fiable en iPhone y Android) ----------
+  var ACCIONES = {
+    entrar: entrar,
+    tipo: function (v) { elegirTipo(v); },
+    sigPersona: sigPersona,
+    sigCantidad: sigCantidad,
+    aparte: function (v) { elegirAparte(v === 'si'); },
+    cambiarFecha: cambiarFecha,
+    guardar: guardar,
+    reintentar: reintentar,
+    nuevo: nuevo,
+    ultimos: verUltimos,
+    borrar: borrar,
+    instalar: instalar,
+    ir: function (v) { ir(Number(v)); },
+    cerrarFallo: function () { $('fallo').style.display = 'none'; }
+  };
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== document && !(el.getAttribute && el.getAttribute('data-accion'))) el = el.parentNode;
+    if (!el || el === document) return;
+    e.preventDefault();
+    var accion = el.getAttribute('data-accion');
+    try { ACCIONES[accion](el.getAttribute('data-valor')); }
+    catch (err) { avisar('Ha habido un problema (' + accion + '): ' + (err && err.message ? err.message : err)); }
+  }, false);
+  function alIntro(id, fn) { $(id).addEventListener('keydown', function (e) { if (e.keyCode === 13) { e.preventDefault(); fn(); } }); }
+  alIntro('pin', entrar);
+  alIntro('persona', sigPersona);
+  alIntro('cantidad', function () { $('concepto').focus(); });
+  alIntro('concepto', sigCantidad);
+
+  // ---------- al abrir ----------
+  if (!pin) {
+    pedirPin('');
+  } else {
+    var guardado = null;
+    try { guardado = JSON.parse(leer('resumen') || 'null'); } catch (e) {}
+    if (guardado) pintar(guardado, 'actualizando…');
+    nuevo();
+    actualizar();
+  }
+  // Al volver a la app después de un rato, se actualiza el saldo
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && pin && $('p1').className.indexOf('activo') > -1) actualizar();
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+</script>
+</body>
+</html>
